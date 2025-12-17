@@ -1,7 +1,7 @@
 package org.spring.tripreminder.dtos
 
 import org.locationtech.jts.geom.Point
-import org.spring.tripreminder.TransportType
+import org.spring.tripreminder.OsrmTransportType
 import java.time.LocalDateTime
 
 data class CreateTripDTO(
@@ -11,7 +11,7 @@ data class CreateTripDTO(
     val destination: Point,
     val plannedTime: LocalDateTime,
     val arrivalTime: LocalDateTime,
-    val transportType: TransportType = TransportType.WALK,
+    val transportType: OsrmTransportType = OsrmTransportType.WALK,
     val reminderData: CreateReminderDTO,
 )
 
@@ -21,7 +21,7 @@ data class UpdateTripDTO(
     val destination: Point? = null,
     val plannedTime: LocalDateTime? = null,
     val arrivalTime: LocalDateTime? = null,
-    val transportType: TransportType? = null,
+    val transportType: OsrmTransportType? = null,
     val reminderData: UpdateReminderDTO? = null,
 )
 
@@ -33,6 +33,6 @@ data class TripResponseDTO(
     val destination: Point,
     val plannedTime: LocalDateTime,
     val arrivalTime: LocalDateTime,
-    val transportType: TransportType,
+    val transportType: OsrmTransportType,
     val reminder: ReminderResponseDTO?
 )

@@ -2,7 +2,7 @@ package org.spring.tripreminder.orms
 
 import jakarta.persistence.*
 import org.locationtech.jts.geom.Point
-import org.spring.tripreminder.TransportType
+import org.spring.tripreminder.OsrmTransportType
 import java.time.LocalDateTime
 
 @Entity
@@ -40,7 +40,7 @@ class Trip(
 
     @Enumerated(EnumType.STRING)
     @Column(name = "transport_type", nullable = false)
-    var transportType: TransportType? = null
+    var transportType: OsrmTransportType? = null
 ) {
     @OneToOne(
         mappedBy = "trip",

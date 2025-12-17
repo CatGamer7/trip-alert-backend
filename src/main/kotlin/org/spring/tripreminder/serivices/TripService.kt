@@ -1,5 +1,6 @@
 package org.spring.tripreminder.serivices
 
+import org.spring.tripreminder.OsrmTransportType
 import org.spring.tripreminder.exceptions.TripNotFoundException
 import org.spring.tripreminder.exceptions.UserNotFoundException
 import org.spring.tripreminder.dtos.CreateTripDTO
@@ -19,7 +20,8 @@ class TripService(
     private val repository: TripRepository,
     private val mapper: TripMapper,
     private val userRepository: UserRepository,
-    private val reminderService: ReminderService
+    private val reminderService: ReminderService,
+    private val routingService: OsrmRoutingService
 ) {
 
     private fun getCurrentUser(): User {
@@ -37,7 +39,15 @@ class TripService(
     fun create(tripData: CreateTripDTO): TripResponseDTO {
         val currentUser = getCurrentUser()
 
+        val duration = routingService.calculateDuration(
+            tripData.origin,
+            tripData.destination,
+            OsrmTransportType.CAR
+        )
+
         val trip = mapper.toEntity(tripData, currentUser)
+        trip.arrivalTime = trip.plannedTime?.minus(duration)
+        trip.reminder?.notificationTime = trip.plannedTime?.minusMinutes(currentUser.timeOffset.toLong())!!
         val savedTrip = repository.save(trip)
 
         reminderService.create(tripData.reminderData, savedTrip.id)
@@ -50,9 +60,16 @@ class TripService(
     }
 
     fun update(id: Long, tripData: UpdateTripDTO): TripResponseDTO {
+        val currentUser = getCurrentUser()
         val trip = getTripIfOwnerOrThrow(id)
-
         mapper.updateEntity(trip, tripData)
+        val duration = routingService.calculateDuration(
+            trip.origin,
+            trip.destination,
+            trip.transportType
+        )
+        trip.arrivalTime = trip.plannedTime?.minus(duration)
+        trip.reminder?.notificationTime = trip.plannedTime?.minusMinutes(currentUser.timeOffset.toLong())!!
         repository.save(trip)
         return mapper.toResponseDto(trip)
     }

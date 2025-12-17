@@ -17,11 +17,11 @@ class OsrmRoutingService(
 
     private val client = webClient.baseUrl(baseUrl).build()
 
-    fun calculateDuration(origin: Point, destination: Point, mode: OsrmTransportType): Duration {
-        val coordinates = "${origin.x},${origin.y};${destination.x},${destination.y}"
+    fun calculateDuration(origin: Point?, destination: Point?, mode: OsrmTransportType?): Duration {
+        val coordinates = "${origin?.x},${origin?.y};${destination?.x},${destination?.y}"
 
         val response = client.get()
-            .uri("/route/v1/${mode.osrmTransportType}/$coordinates?overview=false") // overview=false чтобы не тянуть геометрию, если нужно только время
+            .uri("/route/v1/${mode?.osrmTransportType}/$coordinates?overview=false") // overview=false чтобы не тянуть геометрию, если нужно только время
             .retrieve()
             .bodyToMono(OsrmResponse::class.java)
             .block()

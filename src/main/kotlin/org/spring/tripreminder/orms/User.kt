@@ -9,7 +9,7 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.OneToMany
 import jakarta.persistence.Table
-import org.spring.tripreminder.TransportType
+import org.spring.tripreminder.OsrmTransportType
 import org.springframework.security.core.GrantedAuthority
 import org.springframework.security.core.userdetails.UserDetails
 
@@ -31,7 +31,7 @@ class User(
     var timeOffset: Int,
 
     @Column(name = "preferred_transport", nullable = false)
-    var preferredTransport: TransportType = TransportType.WALK,
+    var preferredTransport: OsrmTransportType = OsrmTransportType.WALK,
 ): UserDetails {
 
     @OneToMany(
